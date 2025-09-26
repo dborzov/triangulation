@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Интерактивный инструмент триангуляции</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* Using Inter font from Google Fonts */
+            body {
+                font-family: "Inter", sans-serif;
+            }
+            /* Custom styles for better visual appeal and usability */
+            canvas {
+                touch-action: none;
+            }
+            .control-panel {
+                transition: all 0.3s ease-in-out;
+            }
+            .control-panel h3 {
+                font-weight: 700;
+                font-size: 1.25rem;
+            }
+            .preset-btn {
+                transition: all 0.2s ease;
+            }
+            .preset-btn:hover {
+                transform: translateY(-2px);
+                box-shadow:
+                    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            }
+            .preset-btn:active {
+                transform: translateY(0);
+                box-shadow: none;
+            }
+        </style>
+    </head>
+    <body class="bg-slate-50 text-slate-800 antialiased">
+        <div class="container mx-auto p-4 max-w-5xl">
+            <header class="text-center my-6">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-700">
+                    Исследователь триангуляции
+                </h1>
+                <p class="text-slate-500 mt-2">
+                    Изменяйте углы и базовую линию, чтобы увидеть, как меняется
+                    треугольник!
+                </p>
+            </header>
+
+            <!-- Canvas for drawing the triangle -->
+            <div
+                class="w-full h-[300px] md:h-[450px] bg-white rounded-xl shadow-lg border border-slate-200 mb-8 p-2"
+            >
+                <canvas id="triangleCanvas"></canvas>
+            </div>
+
+            <!-- Controls for triangle values -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Baseline Control Panel -->
+                <div
+                    id="baseline-panel"
+                    class="control-panel bg-red-100 p-5 rounded-xl shadow-md border-2 border-red-200"
+                >
+                    <h3 class="text-red-800 mb-4">Длина базовой линии</h3>
+                    <div class="flex items-center gap-2 mb-4">
+                        <input
+                            type="number"
+                            id="baselineLength"
+                            value="100"
+                            min="1"
+                            class="w-full p-2 rounded-lg border-2 border-red-300 focus:ring-red-500 focus:border-red-500 text-lg font-semibold"
+                        />
+                        <select
+                            id="lengthUnit"
+                            class="p-2 rounded-lg border-2 border-red-300 bg-white text-lg font-semibold focus:ring-red-500 focus:border-red-500"
+                        >
+                            <option value="км">км</option>
+                            <option value="м">м</option>
+                            <option value="см">см</option>
+                            <option value="фт">фт</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Left Angle Control Panel -->
+                <div
+                    id="left-angle-panel"
+                    class="control-panel bg-blue-100 p-5 rounded-xl shadow-md border-2 border-blue-200"
+                >
+                    <h3 class="text-blue-800 mb-4">Левый угол (A)</h3>
+                    <input
+                        type="number"
+                        id="leftAngle"
+                        value="60"
+                        min="1"
+                        max="178"
+                        class="w-full p-2 rounded-lg border-2 border-blue-300 mb-4 focus:ring-blue-500 focus:border-blue-500 text-lg font-semibold"
+                    />
+                    <div class="flex justify-between gap-1">
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-blue-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="30"
+                        >
+                            30°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-blue-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="45"
+                        >
+                            45°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-blue-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="60"
+                        >
+                            60°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-blue-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="90"
+                        >
+                            90°
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Angle Control Panel -->
+                <div
+                    id="right-angle-panel"
+                    class="control-panel bg-green-100 p-5 rounded-xl shadow-md border-2 border-green-200"
+                >
+                    <h3 class="text-green-800 mb-4">Правый угол (B)</h3>
+                    <input
+                        type="number"
+                        id="rightAngle"
+                        value="60"
+                        min="1"
+                        max="178"
+                        class="w-full p-2 rounded-lg border-2 border-green-300 mb-4 focus:ring-green-500 focus:border-green-500 text-lg font-semibold"
+                    />
+                    <div class="flex justify-between gap-1">
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-green-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="30"
+                        >
+                            30°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-green-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="45"
+                        >
+                            45°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-green-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="60"
+                        >
+                            60°
+                        </button>
+                        <button
+                            class="angle-btn preset-btn flex-1 bg-green-500 text-white p-2 rounded-lg font-bold"
+                            data-angle="90"
+                        >
+                            90°
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // DOM Element References
+            const canvas = document.getElementById("triangleCanvas");
+            const ctx = canvas.getContext("2d");
+
+            const baselineLengthInput =
+                document.getElementById("baselineLength");
+            const lengthUnitSelect = document.getElementById("lengthUnit");
+            const leftAngleInput = document.getElementById("leftAngle");
+            const rightAngleInput = document.getElementById("rightAngle");
+            const leftAnglePanel = document.getElementById("left-angle-panel");
+            const rightAnglePanel =
+                document.getElementById("right-angle-panel");
+
+            // Color Scheme Constants
+            const COLORS = {
+                BASELINE: "#dc2626", // red-600
+                LEFT_SIDE: "#7c3aed", // violet-600
+                RIGHT_SIDE: "#a16207", // yellow-700 (brownish)
+                LEFT_ANGLE: "#2563eb", // blue-600
+                RIGHT_ANGLE: "#16a34a", // green-600
+                TOP_ANGLE: "#1e293b", // slate-800
+                TEXT_BG: "rgba(255, 255, 255, 0.75)",
+            };
+            const LINE_WIDTH = 6;
+
+            // --- UTILITY FUNCTIONS ---
+
+            // Convert degrees to radians
+            const toRadians = (deg) => (deg * Math.PI) / 180;
+
+            // Format numbers for display
+            const formatValue = (val) => {
+                if (val < 1 && val > 0) return val.toFixed(1);
+                return Math.round(val);
+            };
+
+            // Draw text with a semi-transparent background for readability
+            const drawLabel = (text, x, y, color) => {
+                ctx.font = "bold 16px Inter";
+                ctx.fillStyle = color;
+                const textMetrics = ctx.measureText(text);
+                const textWidth = textMetrics.width;
+                const textHeight = 16; // Approximation of font height
+
+                ctx.fillStyle = COLORS.TEXT_BG;
+                ctx.fillRect(
+                    x - textWidth / 2 - 4,
+                    y - textHeight / 2 - 4,
+                    textWidth + 8,
+                    textHeight + 8,
+                );
+
+                ctx.fillStyle = color;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(text, x, y);
+            };
+
+            // --- CORE DRAWING LOGIC ---
+
+            function draw() {
+                // Match canvas resolution to its display size
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Get values from inputs
+                const baseline = parseFloat(baselineLengthInput.value) || 1;
+                let leftAngleDeg = parseInt(leftAngleInput.value) || 1;
+                let rightAngleDeg = parseInt(rightAngleInput.value) || 1;
+                const unit = lengthUnitSelect.value;
+
+                // --- Input Validation ---
+                if (leftAngleDeg + rightAngleDeg >= 180) {
+                    ctx.fillStyle = COLORS.BASELINE;
+                    ctx.font = "bold 20px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText(
+                        "Сумма углов должна быть меньше 180°!",
+                        canvas.width / 2,
+                        canvas.height / 2,
+                    );
+                    if (this.id === "leftAngle") {
+                        rightAngleInput.value = 179 - leftAngleDeg;
+                    } else {
+                        leftAngleInput.value = 179 - rightAngleDeg;
+                    }
+                    // We need to re-read the values after correction
+                    leftAngleDeg = parseInt(leftAngleInput.value);
+                    rightAngleDeg = parseInt(rightAngleInput.value);
+                }
+
+                // --- Triangle Calculations ---
+                const topAngleDeg = 180 - leftAngleDeg - rightAngleDeg;
+                if (topAngleDeg <= 0) return; // Not a valid triangle
+
+                const leftAngleRad = toRadians(leftAngleDeg);
+                const rightAngleRad = toRadians(rightAngleDeg);
+                const topAngleRad = toRadians(topAngleDeg);
+
+                // Law of Sines to find other side lengths
+                const rightSide =
+                    (baseline * Math.sin(leftAngleRad)) / Math.sin(topAngleRad);
+                const leftSide =
+                    (baseline * Math.sin(rightAngleRad)) /
+                    Math.sin(topAngleRad);
+
+                // --- Determine Triangle Vertex Coordinates (in a logical space) ---
+                const pA = { x: 0, y: 0 }; // Left vertex
+                const pB = { x: baseline, y: 0 }; // Right vertex
+                const pC = {
+                    // Top vertex
+                    x: leftSide * Math.cos(leftAngleRad),
+                    y: -leftSide * Math.sin(leftAngleRad), // negative because canvas Y is inverted
+                };
+
+                // --- Scaling and Centering Logic ---
+                const padding = 40;
+                const triangleWidth = baseline;
+                const triangleHeight = Math.abs(pC.y);
+
+                const scaleX = (canvas.width - padding * 2) / triangleWidth;
+                const scaleY = (canvas.height - padding * 2) / triangleHeight;
+                const scale = Math.min(scaleX, scaleY);
+
+                const scaledWidth = triangleWidth * scale;
+                const scaledHeight = triangleHeight * scale;
+
+                const offsetX = (canvas.width - scaledWidth) / 2;
+                const offsetY = (canvas.height + scaledHeight) / 2; // Center and shift up
+
+                // Function to transform logical points to canvas points
+                const transform = (p) => ({
+                    x: p.x * scale + offsetX,
+                    y: p.y * scale + offsetY,
+                });
+
+                const tpA = transform(pA);
+                const tpB = transform(pB);
+                const tpC = transform(pC);
+
+                // --- Draw the Triangle ---
+                ctx.lineWidth = LINE_WIDTH;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                // Draw Baseline (Red)
+                ctx.beginPath();
+                ctx.moveTo(tpA.x, tpA.y);
+                ctx.lineTo(tpB.x, tpB.y);
+                ctx.strokeStyle = COLORS.BASELINE;
+                ctx.stroke();
+
+                // Draw Left Side (Purple)
+                ctx.beginPath();
+                ctx.moveTo(tpA.x, tpA.y);
+                ctx.lineTo(tpC.x, tpC.y);
+                ctx.strokeStyle = COLORS.LEFT_SIDE;
+                ctx.stroke();
+
+                // Draw Right Side (Brown)
+                ctx.beginPath();
+                ctx.moveTo(tpB.x, tpB.y);
+                ctx.lineTo(tpC.x, tpC.y);
+                ctx.strokeStyle = COLORS.RIGHT_SIDE;
+                ctx.stroke();
+
+                // --- Draw Labels ---
+                const labelOffset = 20;
+
+                // Baseline Length
+                drawLabel(
+                    `${formatValue(baseline)} ${unit}`,
+                    (tpA.x + tpB.x) / 2,
+                    tpA.y + labelOffset,
+                    COLORS.BASELINE,
+                );
+
+                // Left Side Length
+                const leftMid = {
+                    x: (tpA.x + tpC.x) / 2,
+                    y: (tpA.y + tpC.y) / 2,
+                };
+                const leftAngleForLabel = Math.atan2(
+                    tpC.y - tpA.y,
+                    tpC.x - tpA.x,
+                );
+                drawLabel(
+                    `${formatValue(leftSide)} ${unit}`,
+                    leftMid.x - labelOffset * Math.sin(leftAngleForLabel),
+                    leftMid.y + labelOffset * Math.cos(leftAngleForLabel),
+                    COLORS.LEFT_SIDE,
+                );
+
+                // Right Side Length
+                const rightMid = {
+                    x: (tpB.x + tpC.x) / 2,
+                    y: (tpB.y + tpC.y) / 2,
+                };
+                const rightAngleForLabel = Math.atan2(
+                    tpC.y - tpB.y,
+                    tpC.x - tpB.x,
+                );
+                drawLabel(
+                    `${formatValue(rightSide)} ${unit}`,
+                    rightMid.x - labelOffset * Math.sin(rightAngleForLabel),
+                    rightMid.y + labelOffset * Math.cos(rightAngleForLabel),
+                    COLORS.RIGHT_SIDE,
+                );
+
+                // Angle values
+                const angleLabelOffset = 35;
+                drawLabel(
+                    `${leftAngleDeg}°`,
+                    tpA.x + angleLabelOffset,
+                    tpA.y - angleLabelOffset,
+                    COLORS.LEFT_ANGLE,
+                );
+                drawLabel(
+                    `${rightAngleDeg}°`,
+                    tpB.x - angleLabelOffset,
+                    tpB.y - angleLabelOffset,
+                    COLORS.RIGHT_ANGLE,
+                );
+                drawLabel(
+                    `${formatValue(topAngleDeg)}°`,
+                    tpC.x,
+                    tpC.y - labelOffset,
+                    COLORS.TOP_ANGLE,
+                );
+            }
+
+            // --- EVENT LISTENERS ---
+
+            // Update canvas when any value changes
+            [
+                baselineLengthInput,
+                lengthUnitSelect,
+                leftAngleInput,
+                rightAngleInput,
+            ].forEach((el) => {
+                el.addEventListener("input", draw);
+            });
+
+            // Handle preset angle button clicks
+            leftAnglePanel.querySelectorAll(".angle-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    leftAngleInput.value = btn.dataset.angle;
+                    draw();
+                });
+            });
+
+            rightAnglePanel.querySelectorAll(".angle-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    rightAngleInput.value = btn.dataset.angle;
+                    draw();
+                });
+            });
+
+            // Redraw on window resize to ensure it always fits
+            window.addEventListener("resize", draw);
+
+            // Initial draw on page load
+            draw();
+        </script>
+    </body>
+</html>
